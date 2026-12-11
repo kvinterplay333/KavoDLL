@@ -1,3 +1,26 @@
+# OptimizerGOVNO (in-game local tools)
+
+Standalone Minecraft Java 1.21.11 Fabric mod, version 0.3.0. No desktop application needed.
+
+## Install
+
+1. Install Fabric Loader for Minecraft 1.21.11 and Fabric API 0.141.3+1.21.11.
+2. Download the OptimizerGOVNO-1.21.11 artifact from GitHub Actions and extract its JAR.
+3. Put that JAR and Fabric API in the profile's mods folder. Remove the older KavoDLL Fabric adapter if present.
+4. Enter a private singleplayer world (not open to LAN).
+5. Type `&Inject` in chat and press Enter. The mod opens its GUI on the next client tick.
+6. Enter a supported action and click Execute.
+
+Actions: COORDS (show coordinates), DAY, NIGHT, CLEAR_WEATHER. The last three use normal Minecraft commands and require game permissions. The interface has Execute, Clear and Close buttons. It does not evaluate arbitrary Java, inject DLLs or attach to other processes. It is not a performance optimizer.
+
+## Build
+
+GitHub Actions builds the Fabric JAR. Locally: JDK 21, Gradle 9.2.1, then `gradle -p fabric clean build`.
+
+The old standalone KavoDLL desktop editor remains in the repository as a separate optional project.
+
+---
+
 # KavoDLL
 
 Java 21 desktop editor and local Java source runner. Prototype v0.1.0.
@@ -46,13 +69,3 @@ For Windows, download the `KavoDLL-Windows-x64` artifact from the Actions run, e
 The Windows workflow verifies that the launcher and JVM DLL exist and that the bundled Java runtime can execute a sample Java source file. This is not a GUI or Minecraft integration test.
 
 
-## Minecraft 1.21.11 — Fabric adapter (0.2.0)
-
-1. Install a Fabric profile for Minecraft 1.21.11 and Fabric API 0.141.3+1.21.11.
-2. Download the KavoDLL-Fabric-1.21.11 artifact from the Fabric workflow, extract the JAR, and put it and Fabric API in the profile's mods folder.
-3. Launch Minecraft, enter a private singleplayer world (not open to LAN), and press G.
-4. Try Show coordinates. To test the desktop editor connection, open examples/Script.java in KavoDLL.exe, click Execute, then press G in the game and click Read local action file.
-
-The example writes one action to ~/.kavodll/action.txt. The mod reads it only when requested. Supported actions: COORDS, DAY and CLEAR_WEATHER. Day and weather use ordinary Minecraft commands, with normal game permissions. The desktop editor does not execute arbitrary Java inside the game JVM. No remote attachment, hidden DLL injection, or anti-cheat bypass is included. This adapter requires Fabric and is not a universal injector. Test in a backup world.
-
-Build locally from fabric/ using Gradle 9.2.1 and JDK 21: gradle clean build. GitHub Actions also builds the adapter separately.
