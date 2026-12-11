@@ -1,4 +1,4 @@
-name: Build KavoDLL Fabric 1.21.11
+name: Build OptimizerGOVNO Fabric 1.21.11
 on:
   push:
     paths:
@@ -24,6 +24,6 @@ jobs:
         run: gradle --no-daemon clean build
       - uses: actions/upload-artifact@v4
         with:
-          name: KavoDLL-Fabric-1.21.11
-          path: fabric/build/libs/KavoDLL-Fabric-1.21.11-0.2.0.jar
+          name: OptimizerGOVNO-1.21.11
+          path: fabric/build/libs/OptimizerGOVNO-1.21.11-0.3.0.jar
           if-no-files-found: error
