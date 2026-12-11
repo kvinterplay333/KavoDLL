@@ -22,3 +22,39 @@ jobs:
         with:
           name: KavoDLL
           path: target/KavoDLL.jar
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          architecture: x64
+          cache: maven
+      - name: Build JAR
+        run: mvn -B clean package
+      - name: Package portable Windows executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path package-input | Out-Null
+          Copy-Item target/KavoDLL.jar package-input/
+          jlink --add-modules java.se,jdk.compiler,jdk.zipfs,jdk.crypto.ec,java.instrument --output runtime-image --no-header-files --no-man-pages
+          if ($LASTEXITCODE -ne 0) { throw "jlink failed" }
+          jpackage --type app-image --name KavoDLL --app-version 0.1.0 --input package-input --main-jar KavoDLL.jar --main-class dev.kavodll.KavoEditor --runtime-image runtime-image --dest dist
+          if ($LASTEXITCODE -ne 0) { throw "jpackage failed" }
+      - name: Verify executable, DLL and source execution
+        shell: pwsh
+        run: |
+          $root = "dist/KavoDLL"
+          foreach ($file in @("KavoDLL.exe", "runtime/bin/server/jvm.dll", "runtime/bin/java.exe")) {
+            if (!(Test-Path "$root/$file")) { throw "Missing $file" }
+          }
+          Set-Content -Path Smoke.java -Encoding ascii -Value 'public class Smoke { public static void main(String[] args) { System.out.println("KAVO_OK"); } }'
+          $result = & "$root/runtime/bin/java.exe" Smoke.java
+          if ($LASTEXITCODE -ne 0 -or $result -notcontains "KAVO_OK") { throw "Bundled source execution failed" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KavoDLL-Windows-x64
+          path: dist/KavoDLL/
+          if-no-files-found: error
