@@ -28,7 +28,7 @@ public final class KavoClient implements ClientModInitializer {
 
     private static boolean localWorld(MinecraftClient client) {
         return client.player != null && client.world != null
-                && client.getServer() != null && !client.getServer().isRemote();
+                && client.getServer() != null;
     }
 
     @Override public void onInitializeClient() {
@@ -40,7 +40,7 @@ public final class KavoClient implements ClientModInitializer {
             MinecraftClient client = MinecraftClient.getInstance();
             if (localWorld(client)) pending = parts.length == 1 ? "" : parts[1];
             else if (client.player != null)
-                client.player.sendMessage(Text.literal("OptimizerGOVNO: private singleplayer only."), false);
+                client.player.sendMessage(Text.literal("OptimizerGOVNO: host your own world (LAN supported)."), false);
             return false;
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -112,7 +112,7 @@ public final class KavoClient implements ClientModInitializer {
         }
 
         private void runJava() {
-            if (client == null || !localWorld(client)) { status = "Private singleplayer only."; return; }
+            if (client == null || !localWorld(client)) { status = "Host your own world (LAN supported)."; return; }
             String source = editor.getText();
             var mc = client;
             var world = mc.world;
@@ -145,7 +145,7 @@ public final class KavoClient implements ClientModInitializer {
 
         private void runScript(String input) {
             if (client == null || !localWorld(client)) {
-                status = "Unavailable outside private singleplayer";
+                status = "Unavailable outside your hosted world";
                 return;
             }
             List<String> commands = new ArrayList<>();
