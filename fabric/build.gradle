@@ -2,8 +2,8 @@ plugins {
     id 'net.fabricmc.fabric-loom-remap' version '1.14.10'
 }
 group = 'dev.kavodll'
-version = '0.2.0'
-base { archivesName = 'KavoDLL-Fabric-1.21.11' }
+version = '0.3.0'
+base { archivesName = 'OptimizerGOVNO-1.21.11' }
 repositories { mavenCentral() }
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.11'
