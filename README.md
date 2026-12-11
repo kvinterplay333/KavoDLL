@@ -36,5 +36,12 @@ It does not inject scripts into Minecraft, attach to running processes, transfor
 
 ## Build artifact
 
-If GitHub Actions is enabled, the build workflow compiles the project on JDK 21 and uploads the JAR. No native DLL is required for this Java-only prototype.
+GitHub Actions builds two artifacts on each push:
+
+- `KavoDLL`: executable Java JAR for use with JDK 21.
+- `KavoDLL-Windows-x64`: portable Windows application with `KavoDLL.exe`, the application JAR and a bundled Java runtime containing standard DLLs and the Java source compiler.
+
+For Windows, download the `KavoDLL-Windows-x64` artifact from the Actions run, extract the entire archive and launch `KavoDLL.exe`. Keep the `app` and `runtime` folders alongside the executable. No separate Java installation is required for that package. The launcher is unsigned, and its DLLs are standard Java runtime components, not Minecraft injection libraries.
+
+The Windows workflow verifies that the launcher and JVM DLL exist and that the bundled Java runtime can execute a sample Java source file. This is not a GUI or Minecraft integration test.
 
