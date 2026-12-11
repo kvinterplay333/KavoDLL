@@ -16,3 +16,9 @@ tasks.withType(JavaCompile).configureEach {
     options.release = 21
     options.encoding = 'UTF-8'
 }
+
+ // The standalone smoke test has a main method rather than JUnit annotations.
+ // GitHub Actions invokes it explicitly after the Gradle build.
+ tasks.withType(Test).configureEach {
+     failOnNoDiscoveredTests = false
+ }
