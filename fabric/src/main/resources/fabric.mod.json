@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "optimizergovno",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "name": "OptimizerGOVNO",
   "description": "Private singleplayer local action editor; open with &Inject. Not a performance optimizer.",
   "environment": "client",
