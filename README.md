@@ -1,6 +1,6 @@
 # OptimizerGOVNO (in-game local tools)
 
-Standalone Minecraft Java 1.21.11 Fabric mod, version 0.3.0. No desktop application needed.
+Standalone Minecraft Java 1.21.11 Fabric mod, version 0.4.0. No desktop application needed.
 
 ## Install
 
@@ -9,9 +9,21 @@ Standalone Minecraft Java 1.21.11 Fabric mod, version 0.3.0. No desktop applicat
 3. Put that JAR and Fabric API in the profile's mods folder. Remove the older KavoDLL Fabric adapter if present.
 4. Enter a private singleplayer world (not open to LAN).
 5. Type `&Inject` in chat and press Enter. The mod opens its GUI on the next client tick.
-6. Enter a supported action and click Execute.
+6. Type or paste several supported actions in the multiline editor (Ctrl+V), then click Execute. Separate actions with newlines or semicolons.
+7. To import a local UTF-8 text file, place `demo.txt` in the profile's `config/OptimizerGOVNO/scripts/` directory, then type `&Inject demo.txt` in chat. The file opens for review, not automatic execution.
 
-Actions: COORDS (show coordinates), DAY, NIGHT, CLEAR_WEATHER. The last three use normal Minecraft commands and require game permissions. The interface has Execute, Clear and Close buttons. It does not evaluate arbitrary Java, inject DLLs or attach to other processes. It is not a performance optimizer.
+Example `demo.txt`:
+
+```text
+# Local actions
+COORDS
+TARGET
+DAY
+```
+
+Only simple .txt filenames are supported, no remote URLs or path traversal. Max file size: 8 KiB; max 16 actions per execution.
+
+Actions: COORDS (show coordinates), TARGET (inspect the targeted block), DAY, NIGHT, CLEAR_WEATHER. The last three use normal Minecraft commands and require game permissions. The interface has Execute, Clear and Close buttons. It does not evaluate arbitrary Java, inject DLLs or attach to other processes. It is not a performance optimizer.
 
 ## Build
 
