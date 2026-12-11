@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "kavodll",
-  "version": "0.2.0",
-  "name": "KavoDLL Local Tools",
-  "description": "Explicitly installed local-world action menu",
+  "id": "optimizergovno",
+  "version": "0.3.0",
+  "name": "OptimizerGOVNO",
+  "description": "Private singleplayer local action editor; open with &Inject. Not a performance optimizer.",
   "environment": "client",
   "entrypoints": {
     "client": [
