@@ -88,9 +88,12 @@ public final class KavoClient implements ClientModInitializer {
             int x = (width - w) / 2;
             int y = 42;
             int h = Math.max(32, height - 122);
-            editor = new EditBoxWidget(textRenderer, x, y, w, h,
-                Text.literal("Enter local actions"), Text.literal("Script editor"),
-                0xFFE6D6FF, true, 0xFFFFFFFF, true, true);
+            editor = EditBoxWidget.builder()
+                .x(x).y(y)
+                .placeholder(Text.literal("Enter local actions"))
+                .textColor(0xFFE6D6FF).textShadow(true)
+                .cursorColor(0xFFFFFFFF).hasBackground(true).hasOverlay(true)
+                .build(textRenderer, w, h, Text.literal("Script editor"));
             editor.setMaxLength(LIMIT);
             editor.setText(draft);
             editor.setChangeListener(value -> draft = value);
