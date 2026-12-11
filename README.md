@@ -1,35 +1,39 @@
 # OptimizerGOVNO (in-game local tools)
 
-Standalone Minecraft Java 1.21.11 Fabric mod, version 0.4.0. No desktop application needed.
+Standalone Minecraft Java 1.21.11 Fabric mod, version 0.5.0. No desktop application needed.
 
 ## Install
 
 1. Install Fabric Loader for Minecraft 1.21.11 and Fabric API 0.141.3+1.21.11.
-2. Download the OptimizerGOVNO-1.21.11 artifact from GitHub Actions and extract its JAR.
-3. Put that JAR and Fabric API in the profile's mods folder. Remove the older KavoDLL Fabric adapter if present.
-4. Enter a private singleplayer world (not open to LAN).
-5. Type `&Inject` in chat and press Enter. The mod opens its GUI on the next client tick.
-6. Type or paste several supported actions in the multiline editor (Ctrl+V), then click Execute. Separate actions with newlines or semicolons.
-7. To import a local UTF-8 text file, place `demo.txt` in the profile's `config/OptimizerGOVNO/scripts/` directory, then type `&Inject demo.txt` in chat. The file opens for review, not automatic execution.
+2. Install a full JDK 21 (not just JRE). Set JAVA_HOME or select the JDK Java executable in your Minecraft launcher.
+3. Download the OptimizerGOVNO-1.21.11 artifact from GitHub Actions, extract the JAR, and put it and Fabric API in the profile's mods folder. Remove older versions.
+4. Enter a private singleplayer world. Type `&Inject` in chat.
+5. Paste trusted Java source and click Run Java. It runs in a separate JVM and replaces the editor text with the generated action plan. Review the plan, then click Execute.
+6. Alternatively put a UTF-8 .txt file into the profile's `config/OptimizerGOVNO/scripts/` folder and type `&Inject example.txt`. Nothing runs automatically.
 
-Example `demo.txt`:
+## Java example
 
-```text
-# Local actions
-COORDS
-TARGET
-DAY
+```java
+public class Script {
+    public static void main(String[] args) {
+        World.coords();
+        World.command("give @s minecraft:diamond 1");
+        if (World.y() < 64) {
+            World.command("time set day");
+        }
+    }
+}
 ```
 
-Only simple .txt filenames are supported, no remote URLs or path traversal. Max file size: 8 KiB; max 16 actions per execution.
+Java 21 variables, loops and methods work in the child process. The World API includes x(), y(), z(), targetBlock() (snapshot at Run Java), coords(), target(), day(), night(), clearWeather(), and command(String). Commands are applied only after manual review, using normal Minecraft permissions; enable commands in the local world if necessary. You can also paste ordinary /commands or COORDS, TARGET, DAY, NIGHT, CLEAR_WEATHER directly and click Execute. Use one /command per line.
 
-Actions: COORDS (show coordinates), TARGET (inspect the targeted block), DAY, NIGHT, CLEAR_WEATHER. The last three use normal Minecraft commands and require game permissions. The interface has Execute, Clear and Close buttons. It does not evaluate arbitrary Java, inject DLLs or attach to other processes. It is not a performance optimizer.
+**Security:** only run Java you wrote or trust completely. This is not a security sandbox: scripts run with your OS account permissions. The separate Java process has a 15-second execution limit, 32 KiB output limit and a 16-action plan limit; these do not restrict OS access. The code does not execute in the game JVM, attach to another process or bypass permissions. It is not a performance optimizer. Test on a backup world.
 
 ## Build
 
 GitHub Actions builds the Fabric JAR. Locally: JDK 21, Gradle 9.2.1, then `gradle -p fabric clean build`.
 
-The old standalone KavoDLL desktop editor remains in the repository as a separate optional project.
+The old standalone KavoDLL desktop editor remains a separate optional project.
 
 ---
 
