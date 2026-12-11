@@ -1,6 +1,5 @@
-name: Build KavoDLL
+name: Legacy KavoDLL desktop (manual only)
 on:
-  push:
   workflow_dispatch:
 permissions:
   contents: read
