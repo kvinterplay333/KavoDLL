@@ -33,7 +33,7 @@ Java 21 variables, loops and methods work in the child process. The World API in
 
 GitHub Actions builds the Fabric JAR. Locally: JDK 21, Gradle 9.2.1, then `gradle -p fabric clean build`.
 
-The old standalone KavoDLL desktop editor remains a separate optional project.
+The old standalone KavoDLL desktop editor is archived in the repository as an optional project. Its workflow is manual only; automatic builds now produce only the Fabric mod. You do not need an EXE or DLL package.
 
 ---
 
@@ -75,7 +75,7 @@ It does not inject scripts into Minecraft, attach to running processes, transfor
 
 ## Build artifact
 
-GitHub Actions builds two artifacts on each push:
+The legacy desktop workflow builds two artifacts only when manually dispatched:
 
 - `KavoDLL`: executable Java JAR for use with JDK 21.
 - `KavoDLL-Windows-x64`: portable Windows application with `KavoDLL.exe`, the application JAR and a bundled Java runtime containing standard DLLs and the Java source compiler.
