@@ -2,7 +2,7 @@ plugins {
     id 'net.fabricmc.fabric-loom-remap' version '1.14.10'
 }
 group = 'dev.kavodll'
-version = '0.3.0'
+version = '0.4.0'
 base { archivesName = 'OptimizerGOVNO-1.21.11' }
 repositories { mavenCentral() }
 dependencies {
