@@ -20,6 +20,7 @@ import java.util.*;
 
 public final class KavoClient implements ClientModInitializer {
     private static final int LIMIT = 8192;
+    private static final java.util.concurrent.atomic.AtomicBoolean JAVA_RUNNING = new java.util.concurrent.atomic.AtomicBoolean();
     private static final Path SCRIPTS = FabricLoader.getInstance().getConfigDir()
             .resolve("OptimizerGOVNO").resolve("scripts");
     private static final Set<String> ACTIONS = Set.of("COORDS", "TARGET", "DAY", "NIGHT", "CLEAR_WEATHER");
@@ -48,7 +49,7 @@ public final class KavoClient implements ClientModInitializer {
             pending = null;
             if (!localWorld(client)) return;
             if (name.isEmpty()) {
-                client.setScreen(new LocalMenu("COORDS\nTARGET", "Ready."));
+                client.setScreen(new LocalMenu("public class Script {\n    public static void main(String[] args) {\n        World.coords();\n        World.day();\n    }\n}", "Run trusted Java, then review and Execute."));
                 return;
             }
             try {
@@ -98,14 +99,48 @@ public final class KavoClient implements ClientModInitializer {
             editor.setText(draft);
             editor.setChangeListener(value -> draft = value);
             addDrawableChild(editor);
-            int third = (w - 8) / 3;
+            int quarter = (w - 12) / 4;
+            addDrawableChild(ButtonWidget.builder(Text.literal("Run Java"),
+                b -> runJava()).dimensions(x, y+h+8, quarter, 20).build());
             addDrawableChild(ButtonWidget.builder(Text.literal("Execute"),
-                b -> runScript(editor.getText())).dimensions(x, y+h+8, third, 20).build());
+                b -> runScript(editor.getText())).dimensions(x+quarter+4, y+h+8, quarter, 20).build());
             addDrawableChild(ButtonWidget.builder(Text.literal("Clear"),
                 b -> { editor.setText(""); status = "Cleared."; })
-                .dimensions(x+third+4, y+h+8, third, 20).build());
+                .dimensions(x+2*(quarter+4), y+h+8, quarter, 20).build());
             addDrawableChild(ButtonWidget.builder(Text.literal("Close"),
-                b -> close()).dimensions(x+2*(third+4), y+h+8, w-2*(third+4), 20).build());
+                b -> close()).dimensions(x+3*(quarter+4), y+h+8, w-3*(quarter+4), 20).build());
+        }
+
+        private void runJava() {
+            if (client == null || !localWorld(client)) { status = "Private singleplayer only."; return; }
+            String source = editor.getText();
+            var mc = client;
+            var world = mc.world;
+            var pos = mc.player.getBlockPos();
+            String target = mc.crosshairTarget instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                    ? Registries.BLOCK.getId(world.getBlockState(hit.getBlockPos()).getBlock()).toString() : "";
+            if (!JAVA_RUNNING.compareAndSet(false, true)) { status = "Java is already running."; return; }
+            status = "Running trusted Java in separate JVM...";
+            Thread.ofVirtual().start(() -> {
+                try {
+                    var result = JavaRunner.run(source, pos.getX(), pos.getY(), pos.getZ(), target);
+                    mc.execute(() -> {
+                        if (mc.currentScreen != this || mc.world != world || !localWorld(mc)) return;
+                        if (!editor.getText().equals(source)) { status = "Editor changed; result discarded."; return; }
+                        if (!result.log().isBlank()) mc.player.sendMessage(Text.literal("[Java] " + result.log()), false);
+                        if (result.plan().isBlank()) { status = "Java finished; no actions generated."; return; }
+                        editor.setText(result.plan());
+                        status = "Review generated actions, then Execute.";
+                    });
+                } catch (Exception ex) {
+                    mc.execute(() -> {
+                        if (mc.currentScreen != this || mc.world != world || !localWorld(mc)) return;
+                        String detail = String.valueOf(ex.getMessage());
+                        mc.player.sendMessage(Text.literal("[Java] " + detail), false);
+                        status = "Java failed. See chat for details.";
+                    });
+                } finally { JAVA_RUNNING.set(false); }
+            });
         }
 
         private void runScript(String input) {
@@ -114,11 +149,22 @@ public final class KavoClient implements ClientModInitializer {
                 return;
             }
             List<String> commands = new ArrayList<>();
-            for (String line : input.split("[;\\r\\n]+")) {
-                String action = line.strip().toUpperCase(Locale.ROOT);
+            for (String line : input.split("\\R")) {
+                String action = line.strip();
                 if (action.isEmpty() || action.startsWith("#")) continue;
-                if (!ACTIONS.contains(action)) { status = "Unknown action: " + action.substring(0, Math.min(32, action.length())); return; }
-                commands.add(action);
+                if (action.startsWith("/")) {
+                    if (action.length() < 2 || action.length() > 2049 || action.chars().anyMatch(Character::isISOControl)) {
+                        status = "Invalid Minecraft command."; return;
+                    }
+                    commands.add(action);
+                } else {
+                    for (String part : action.split(";")) {
+                        String keyword = part.strip().toUpperCase(Locale.ROOT);
+                        if (keyword.isEmpty()) continue;
+                        if (!ACTIONS.contains(keyword)) { status = "Unknown action. For Java use Run Java."; return; }
+                        commands.add(keyword);
+                    }
+                }
             }
             if (commands.isEmpty() || commands.size() > 16) {
                 status = "Use 1-16 supported actions."; return;
@@ -133,6 +179,12 @@ public final class KavoClient implements ClientModInitializer {
 
         private String runAction(String action) {
             var player = client.player;
+            if (action.startsWith("/")) {
+                var network = client.getNetworkHandler();
+                if (network == null) return "Not connected";
+                network.sendChatCommand(action.substring(1));
+                return "Command sent; game permissions apply.";
+            }
             return switch (action) {
                 case "COORDS" -> {
                     var p = player.getBlockPos();
@@ -165,7 +217,7 @@ public final class KavoClient implements ClientModInitializer {
         @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
             super.render(context, mouseX, mouseY, delta);
             context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 10, 0xFFD4A0FF);
-            context.drawCenteredTextWithShadow(textRenderer, Text.literal("COORDS | TARGET | DAY | NIGHT | CLEAR_WEATHER"), width / 2, 26, 0xFFBBBBBB);
+            context.drawCenteredTextWithShadow(textRenderer, Text.literal("Trusted Java only (not sandboxed) | or /commands"), width / 2, 26, 0xFFBBBBBB);
             context.drawCenteredTextWithShadow(textRenderer, Text.literal(status), width / 2, height - 35, 0xFFFFFFFF);
         }
         @Override public boolean shouldPause() { return false; }
