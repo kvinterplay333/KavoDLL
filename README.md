@@ -7,7 +7,7 @@ Standalone Minecraft Java 1.21.11 Fabric mod, version 0.5.0. No desktop applicat
 1. Install Fabric Loader for Minecraft 1.21.11 and Fabric API 0.141.3+1.21.11.
 2. Install a full JDK 21 (not just JRE). Set JAVA_HOME or select the JDK Java executable in your Minecraft launcher.
 3. Download the OptimizerGOVNO-1.21.11 artifact from GitHub Actions, extract the JAR, and put it and Fabric API in the profile's mods folder. Remove older versions.
-4. Enter a private singleplayer world. Type `&Inject` in chat.
+4. Enter your own singleplayer world (including when you host it via LAN). Joining another host or dedicated server is not supported. Type `&Inject` in chat.
 5. Paste trusted Java source and click Run Java. It runs in a separate JVM and replaces the editor text with the generated action plan. Review the plan, then click Execute.
 6. Alternatively put a UTF-8 .txt file into the profile's `config/OptimizerGOVNO/scripts/` folder and type `&Inject example.txt`. Nothing runs automatically.
 
