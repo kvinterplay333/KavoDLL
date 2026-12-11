@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "kavodll",
+  "version": "0.2.0",
+  "name": "KavoDLL Local Tools",
+  "description": "Explicitly installed local-world action menu",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.kavodll.fabric.KavoClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
