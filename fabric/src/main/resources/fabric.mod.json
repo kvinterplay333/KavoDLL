@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "optimizergovno",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "name": "OptimizerGOVNO",
-  "description": "Private singleplayer local action editor; open with &Inject. Not a performance optimizer.",
+  "description": "Private singleplayer Java action planner; open with &Inject. Not a performance optimizer.",
   "environment": "client",
   "entrypoints": {
     "client": [
